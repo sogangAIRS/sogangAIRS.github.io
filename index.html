@@ -253,7 +253,10 @@
             color: #000000;
             text-decoration: none;
             font-weight: 700;
+            border: none;
             border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
             transition: all 0.3s ease;
         }
 
@@ -505,6 +508,52 @@
             font-size: 0.85rem;
         }
 
+        /* ================= 3. 모집기간 안내 모달 팝업 ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--gold);
+            border-radius: 14px;
+            padding: 36px 32px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            transform: translateY(12px) scale(0.96);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-overlay.show .modal-box {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-box p {
+            color: var(--text-main);
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 26px;
+            word-break: keep-all;
+        }
+
         /* 모바일 반응형 */
         @media (max-width: 768px) {
             header {
@@ -565,7 +614,7 @@
             </p>
             <div class="btn-group reveal delay-4">
                 <a href="#about" class="btn-outline">학회 소개</a>
-                <a href="#recruit" class="btn-primary">1기 지원하기</a>
+                <button type="button" class="btn-primary" onclick="openRecruitModal()">1기 지원하기</button>
             </div>
         </section>
 
@@ -683,7 +732,7 @@
                 <p>
                     AI·로보틱스·임베디드·반도체 분야에 관심 있는 서강대학교 학부생이라면 전공과 무관하게 지원하실 수 있습니다.
                 </p>
-                <a href="mailto:juliettiemoon@gmail.com?subject=[AIRS%201기%20지원%20문의]" class="btn-primary">지원 및 문의 메일 보내기</a>
+                <button type="button" class="btn-primary" onclick="openRecruitModal()">지원자 모집</button>
                 <div class="contact-line">
                     문의: 학회장 문주빈 (<a href="mailto:juliettiemoon@gmail.com">juliettiemoon@gmail.com</a>)
                 </div>
@@ -695,10 +744,19 @@
         </footer>
     </div>
 
+    <!-- 3. 모집기간 안내 모달 -->
+    <div id="recruit-modal" class="modal-overlay" onclick="handleModalBackdrop(event)">
+        <div class="modal-box">
+            <p>아직은 모집기간이 아닙니다.</p>
+            <button type="button" class="btn-primary" onclick="closeRecruitModal()">확인</button>
+        </div>
+    </div>
+
     <script>
         const overlay = document.getElementById('intro-overlay');
         const video = document.getElementById('intro-video');
         const mainContent = document.getElementById('main-content');
+        const recruitModal = document.getElementById('recruit-modal');
 
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
@@ -724,6 +782,20 @@
         video.addEventListener('error', () => {
             setTimeout(enterSite, 1000);
         });
+
+        function openRecruitModal() {
+            recruitModal.classList.add('show');
+        }
+
+        function closeRecruitModal() {
+            recruitModal.classList.remove('show');
+        }
+
+        function handleModalBackdrop(event) {
+            if (event.target === recruitModal) {
+                closeRecruitModal();
+            }
+        }
     </script>
 
 </body>
