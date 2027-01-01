@@ -1,652 +1,730 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AIRS — 서강대학교 AI 연구 학회</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Pretendard Font CDN -->
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'airs-bg': '#050505',
-                        'airs-card': '#101010',
-                        'airs-card-alt': '#0c0c0c',
-                        'airs-gold': '#D4AF37',
-                        'airs-gold-light': '#E8CB6B',
-                        'airs-text': '#F5F5F5',
-                    },
-                    fontFamily: {
-                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <title>AIRS - Artificial Intelligence Research Society</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
     <style>
+        /* 기본 설정 */
         :root {
-            --bg-main: #050505;
-            --bg-card: #101010;
-            --bg-card-alt: #0c0c0c;
+            --bg-black: #050505;
+            --bg-card: #0e0e0e;
             --gold: #D4AF37;
-            --gold-light: #E8CB6B;
-            --text-main: #F5F5F5;
-            --border-gold: rgba(212, 175, 55, 0.22);
+            --gold-light: #F3D97E;
+            --text-main: #f5f5f5;
+            --text-sub: #b0b0b0;
+            --border-gold: rgba(212, 175, 55, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            background-color: var(--bg-main);
+            background-color: var(--bg-black);
             color: var(--text-main);
-            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
             overflow-x: hidden;
         }
 
-        /* 히어로 배경 은은한 골드 글로우 */
-        .hero-glow {
-            background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.04) 35%, rgba(5, 5, 5, 0) 70%);
+        /* ================= 1. 인트로 영상 오버레이 (원본 구조 100% 유지) ================= */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
         }
 
-        .border-gold {
-            border-color: var(--border-gold);
-        }
-
-        /* 카드 호버 골드 글로우 효과 */
-        .card-hover-glow {
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-                        border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-                        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-                        background-color 0.35s ease;
-        }
-
-        .card-hover-glow:hover {
-            border-color: rgba(212, 175, 55, 0.65);
-            box-shadow: 0 12px 34px -8px rgba(212, 175, 55, 0.22), 0 0 0 1px rgba(212, 175, 55, 0.18);
-            transform: translateY(-4px);
-        }
-
-        /* 스포트라이트 카드 (1기 학회장 / 모집 CTA) */
-        .spotlight-card {
-            background: linear-gradient(145deg, #151411 0%, #0b0b0b 100%);
-            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(212, 175, 55, 0.28);
-            border: 1px solid rgba(212, 175, 55, 0.38);
-        }
-
-        /* 순차 등장 애니메이션 (.reveal / .reveal-up) */
-        .reveal,
-        .reveal-up {
+        #intro-overlay.fade-out {
             opacity: 0;
-            transform: translateY(28px) scale(0.97);
-            transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
-                        transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: opacity, transform;
+            visibility: hidden;
+            pointer-events: none;
         }
 
-        .reveal.active,
-        .reveal-up.active {
+        #intro-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @media (max-width: 768px) {
+            #intro-video {
+                width: 90%;
+                height: auto;
+                max-height: 85vh;
+            }
+        }
+
+        .watermark-mask {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 120px;
+            height: 60px;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        #skip-btn {
+            position: absolute;
+            bottom: 36px;
+            right: 40px;
+            padding: 10px 22px;
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            border-radius: 30px;
+            font-size: 13px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10000;
+        }
+
+        @media (max-width: 768px) {
+            #skip-btn {
+                bottom: 24px;
+                right: 20px;
+                padding: 8px 18px;
+                font-size: 12px;
+            }
+        }
+
+        #skip-btn:hover {
+            background: var(--gold);
+            color: #000000;
+        }
+
+        /* ================= 2. 메인 홈페이지 래퍼 ================= */
+        #main-content {
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #main-content.visible {
             opacity: 1;
-            transform: translateY(0) scale(1);
         }
 
-        /* 스태거드 딜레이 */
-        .delay-1 { transition-delay: 0.08s; }
-        .delay-2 { transition-delay: 0.18s; }
-        .delay-3 { transition-delay: 0.28s; }
-        .delay-4 { transition-delay: 0.38s; }
-        .delay-5 { transition-delay: 0.48s; }
-
-        /* 상시 해커톤 타임라인 펄스 애니메이션 */
-        @keyframes goldPulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.75);
-            }
-            70% {
-                box-shadow: 0 0 0 10px rgba(212, 175, 55, 0);
-            }
-            100% {
-                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
-            }
+        /* 순차 등장 애니메이션 (.reveal) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        @keyframes badgeGlow {
-            0%, 100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-            50% {
-                opacity: 0.72;
-                transform: scale(0.96);
-            }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        .pulse-node {
-            animation: goldPulse 2.2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+        .delay-1 { transition-delay: 0.12s; }
+        .delay-2 { transition-delay: 0.24s; }
+        .delay-3 { transition-delay: 0.36s; }
+        .delay-4 { transition-delay: 0.48s; }
+
+        /* 상단 네비게이션 */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-gold);
+            z-index: 100;
         }
 
-        .pulse-dot {
-            animation: badgeGlow 1.8s infinite ease-in-out;
+        .nav-logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-decoration: none;
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            .reveal, .reveal-up {
-                opacity: 1 !important;
-                transform: none !important;
-                transition: none !important;
+        nav a {
+            color: var(--text-sub);
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--gold);
+        }
+
+        /* 공통 섹션 스타일 */
+        section {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 100px 24px;
+        }
+
+        .section-label {
+            color: var(--gold);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        /* 히어로 섹션 */
+        .hero {
+            min-height: 94vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-top: 120px;
+            background: radial-gradient(circle at center, rgba(212, 175, 55, 0.1) 0%, rgba(5, 5, 5, 0) 65%);
+        }
+
+        .hero-slogan {
+            font-size: 0.95rem;
+            letter-spacing: 5px;
+            color: var(--gold);
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            letter-spacing: 10px;
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+
+        .hero h2 {
+            font-size: 1.25rem;
+            font-weight: 400;
+            letter-spacing: 3px;
+            color: var(--text-sub);
+            margin-bottom: 36px;
+        }
+
+        .hero-desc {
+            max-width: 640px;
+            font-size: 1.05rem;
+            color: #d4d4d4;
+            margin-bottom: 42px;
+            word-break: keep-all;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            padding: 13px 30px;
+            background-color: var(--gold);
+            color: #000000;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            padding: 13px 30px;
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            background: var(--gold);
+            color: #000000;
+            transform: translateY(-2px);
+        }
+
+        /* 학회 소개 섹션 */
+        .about-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 12px;
+            padding: 48px 40px;
+        }
+
+        .about-text {
+            font-size: 1.08rem;
+            color: #dcdcdc;
+            line-height: 1.85;
+            word-break: keep-all;
+            margin-bottom: 18px;
+        }
+
+        .about-text:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 핵심 가치 카드 그리드 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 12px;
+            padding: 32px 26px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+        }
+
+        .card-num {
+            color: var(--gold);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .card p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            word-break: keep-all;
+        }
+
+        /* 운영진 섹션 (1기 학회장 + 2열 운영진) */
+        .leader-wrap {
+            max-width: 460px;
+            margin: 0 auto 24px auto;
+        }
+
+        .member-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 12px;
+            padding: 30px 26px;
+            text-align: center;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .member-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--gold);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--gold);
+            border: 1px solid var(--border-gold);
+            background: rgba(212, 175, 55, 0.08);
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .member-name {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .member-major {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+        }
+
+        .exec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        /* 커리큘럼 타임라인 */
+        .timeline {
+            position: relative;
+            margin-top: 36px;
+            padding-left: 32px;
+            border-left: 2px solid var(--border-gold);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 28px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 12px;
+            padding: 24px 26px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(4px);
+            border-color: var(--gold);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -41px;
+            top: 28px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--gold);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
+        }
+
+        .timeline-date {
+            display: inline-block;
+            color: var(--gold);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .timeline-item h3 {
+            font-size: 1.2rem;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .timeline-item p {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+        }
+
+        .timeline-item.ongoing {
+            border-color: rgba(212, 175, 55, 0.55);
+            background: linear-gradient(145deg, #12100a, #0e0e0e);
+        }
+
+        /* 모집 섹션 */
+        .recruit-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 14px;
+            padding: 48px 36px;
+            text-align: center;
+        }
+
+        .recruit-box h3 {
+            font-size: 1.7rem;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+
+        .recruit-box p {
+            color: var(--text-sub);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto 28px auto;
+            word-break: keep-all;
+        }
+
+        .contact-line {
+            margin-top: 24px;
+            font-size: 0.95rem;
+            color: #d4d4d4;
+        }
+
+        .contact-line a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .contact-line a:hover {
+            text-decoration: underline;
+        }
+
+        /* 푸터 */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid var(--border-gold);
+            color: #777777;
+            font-size: 0.85rem;
+        }
+
+        /* 모바일 반응형 */
+        @media (max-width: 768px) {
+            header {
+                padding: 16px 20px;
             }
-            .pulse-node, .pulse-dot {
-                animation: none !important;
+            nav a {
+                margin-left: 14px;
+                font-size: 0.82rem;
+            }
+            .hero h1 {
+                font-size: 3rem;
+                letter-spacing: 6px;
+            }
+            .hero h2 {
+                font-size: 1rem;
+            }
+            .about-box, .recruit-box {
+                padding: 30px 20px;
+            }
+            .card-grid, .exec-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
-<body class="bg-airs-bg text-airs-text antialiased overflow-hidden selection:bg-airs-gold selection:text-black">
+<body>
 
-    <!-- 0. 풀스크린 intro.mp4 인트로 오버레이 -->
-    <div id="intro-overlay" class="fixed inset-0 z-50 bg-[#050505] flex items-center justify-center transition-opacity duration-700">
-        <video id="intro-video" src="intro.mp4" autoplay muted playsinline class="w-full h-full object-cover md:object-contain"></video>
-        <button id="skip-intro-btn" type="button" class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-50 px-5 py-2.5 rounded-full bg-black/55 backdrop-blur-md border border-airs-gold/60 text-airs-gold text-xs font-bold tracking-[0.2em] hover:bg-airs-gold hover:text-black transition-all shadow-lg cursor-pointer">
-            SKIP INTRO
-        </button>
+    <!-- 1. 첫 화면 인트로 영상 영역 (보내주신 원본 그대로) -->
+    <div id="intro-overlay">
+        <video id="intro-video" autoplay muted playsinline>
+            <source src="intro.mp4" type="video/mp4">
+            브라우저가 비디오 태그를 지원하지 않습니다.
+        </video>
+        <div class="watermark-mask"></div>
+        <button id="skip-btn" onclick="enterSite()">SKIP &rarr;</button>
     </div>
 
-    <!-- 1. 상단 고정 반투명 내비게이션 바 -->
-    <header class="fixed top-0 left-0 w-full z-40 bg-[#050505]/85 backdrop-blur-md border-b border-gold">
-        <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
-            <a href="#hero" class="text-xl sm:text-2xl font-extrabold tracking-[0.25em] text-airs-gold hover:text-airs-gold-light transition-colors">
-                AIRS
-            </a>
-
-            <!-- 데스크톱 메뉴 -->
-            <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
-                <a href="#about" class="text-neutral-300 hover:text-airs-gold transition-colors">소개</a>
-                <a href="#values" class="text-neutral-300 hover:text-airs-gold transition-colors">핵심 가치</a>
-                <a href="#members" class="text-neutral-300 hover:text-airs-gold transition-colors">구성원</a>
-                <a href="#curriculum" class="text-neutral-300 hover:text-airs-gold transition-colors">커리큘럼</a>
-                <a href="#recruit" class="px-4 py-1.5 rounded-full border border-airs-gold/60 text-airs-gold font-semibold hover:bg-airs-gold hover:text-black transition-all">모집</a>
+    <!-- 2. 메인 홈페이지 영역 -->
+    <div id="main-content">
+        <header>
+            <a href="#top" class="nav-logo">AIRS</a>
+            <nav>
+                <a href="#about">학회 소개</a>
+                <a href="#vision">핵심 비전</a>
+                <a href="#members">운영진</a>
+                <a href="#curriculum">커리큘럼</a>
+                <a href="#recruit">모집</a>
             </nav>
+        </header>
 
-            <!-- 모바일 햄버거 버튼 -->
-            <button id="mobile-menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" class="md:hidden p-2 rounded-lg text-airs-gold hover:bg-white/5 transition-colors">
-                <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-                <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-
-        <!-- 모바일 드롭다운 메뉴 -->
-        <nav id="mobile-menu" class="hidden md:hidden bg-[#0a0a0a]/95 border-t border-gold px-6 py-4 space-y-3 text-sm font-medium">
-            <a href="#about" class="mobile-nav-link block py-1.5 text-neutral-300 hover:text-airs-gold transition-colors">소개</a>
-            <a href="#values" class="mobile-nav-link block py-1.5 text-neutral-300 hover:text-airs-gold transition-colors">핵심 가치</a>
-            <a href="#members" class="mobile-nav-link block py-1.5 text-neutral-300 hover:text-airs-gold transition-colors">구성원</a>
-            <a href="#curriculum" class="mobile-nav-link block py-1.5 text-neutral-300 hover:text-airs-gold transition-colors">커리큘럼</a>
-            <a href="#recruit" class="mobile-nav-link block py-1.5 text-airs-gold hover:text-airs-gold-light transition-colors font-semibold">모집</a>
-        </nav>
-    </header>
-
-    <main>
-        <!-- 2. 히어로 섹션 (인트로 종료 후 스태거드 등장) -->
-        <section id="hero" class="min-h-[94vh] flex flex-col items-center justify-center text-center px-6 pt-32 pb-20 hero-glow">
-            <span class="hero-reveal reveal reveal-up delay-1 inline-block px-4 py-1.5 rounded-full bg-airs-gold/10 border border-airs-gold/30 text-xs sm:text-sm font-semibold tracking-[0.18em] text-airs-gold mb-6">
-                서강대학교 AI 연구 학회
-            </span>
-            <h1 class="hero-reveal reveal reveal-up delay-2 text-6xl sm:text-7xl md:text-8xl font-extrabold tracking-[0.22em] text-airs-text mb-4 pl-[0.22em]">
-                AIRS
-            </h1>
-            <h2 class="hero-reveal reveal reveal-up delay-3 text-lg sm:text-2xl font-medium tracking-[0.18em] text-airs-gold lowercase mb-10">
-                to infinity and beyond
-            </h2>
-            <div class="hero-reveal reveal reveal-up delay-4 flex flex-wrap items-center justify-center gap-4">
-                <a href="#about" class="px-8 py-3.5 rounded-xl border border-airs-gold/55 bg-transparent text-airs-gold font-semibold text-sm sm:text-base hover:bg-airs-gold/10 hover:border-airs-gold transition-all">
-                    학회 소개
-                </a>
-                <a href="#recruit" class="px-8 py-3.5 rounded-xl bg-airs-gold text-black font-bold text-sm sm:text-base hover:bg-airs-gold-light transition-all shadow-lg shadow-airs-gold/25">
-                    1기 지원하기
-                </a>
+        <!-- 히어로 섹션 -->
+        <section id="top" class="hero">
+            <span class="hero-slogan reveal">TO INFINITY AND BEYOND</span>
+            <h1 class="reveal delay-1">AIRS</h1>
+            <h2 class="reveal delay-2">ARTIFICIAL INTELLIGENCE RESEARCH SOCIETY</h2>
+            <p class="hero-desc reveal delay-3">
+                인공지능의 무한한 가능성을 탐구하고, 이론을 넘어 실제 세상에 닿는 기술을 함께 연구하고 구현하는 서강대학교 AI 연구 학회입니다.
+            </p>
+            <div class="btn-group reveal delay-4">
+                <a href="#about" class="btn-outline">학회 소개</a>
+                <a href="#recruit" class="btn-primary">1기 지원하기</a>
             </div>
         </section>
 
-        <!-- 3. 학회 소개 (#about) -->
-        <section id="about" class="max-w-6xl mx-auto px-6 py-20 sm:py-24 scroll-mt-20">
-            <div class="reveal reveal-up delay-1">
-                <span class="block text-xs sm:text-sm font-semibold tracking-[0.25em] text-airs-gold uppercase mb-2">
-                    About AIRS
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-bold text-airs-text mb-8">
-                    학회 소개
-                </h2>
-            </div>
-            <div class="reveal reveal-up delay-2 bg-airs-card border border-gold rounded-2xl p-8 sm:p-12 space-y-5 card-hover-glow">
-                <p class="text-base sm:text-lg text-neutral-300 leading-relaxed break-keep">
-                    <strong class="text-airs-gold">AIRS(AI Research Society)</strong>는 인공지능(AI), Physical AI, 로보틱스, 임베디드 시스템 그리고 딥테크 전반을 탐구하는 서강대학교 AI 연구 학회입니다.
+        <!-- 학회 소개 섹션 -->
+        <section id="about">
+            <span class="section-label reveal">About AIRS</span>
+            <h2 class="section-title reveal delay-1">학회 소개</h2>
+            <div class="about-box reveal delay-2">
+                <p class="about-text">
+                    <strong>AIRS(Artificial Intelligence Research Society)</strong>는 인공지능(AI)의 핵심 원리를 깊이 있게 탐구하고, 최신 연구 동향을 함께 학습하며 직접 프로젝트로 구현해 나가는 학술 연구 학회입니다.
                 </p>
-                <p class="text-base sm:text-lg text-neutral-300 leading-relaxed break-keep">
-                    단순한 이론 학습에 머무르지 않고, 구성원 간의 긴밀한 협업과 피드백을 바탕으로 국내외 주요 경진대회와 학술대회에 도전하며 실제 문제를 해결하는 경험을 만들어 갑니다.
+                <p class="about-text">
+                    <strong>"TO INFINITY AND BEYOND"</strong>라는 슬로건 아래, 기존의 한계에 머무르지 않고 딥러닝, 컴퓨터 비전, 자연어 처리, 생성형 AI 등 다양한 분야를 넘나들며 스스로 문제를 정의하고 해결하는 연구자를 지향합니다.
                 </p>
-                <p class="text-base sm:text-lg text-neutral-300 leading-relaxed break-keep">
-                    &ldquo;to infinity and beyond&rdquo;라는 비전 아래, 2027년 힘차게 출범하는 AIRS가 서강대학교를 대표하는 자랑스러운 연구 커뮤니티로 자리 잡기를 지향합니다.
+                <p class="about-text">
+                    배움을 나누는 세미나와 팀 단위의 실전 프로젝트를 통해, 아이디어를 실제 결과물로 완성하는 경험을 함께 만들어 갑니다.
                 </p>
             </div>
         </section>
 
-        <!-- 4. 핵심 가치 (#values) -->
-        <section id="values" class="max-w-6xl mx-auto px-6 py-20 sm:py-24 scroll-mt-20">
-            <div class="reveal reveal-up delay-1">
-                <span class="block text-xs sm:text-sm font-semibold tracking-[0.25em] text-airs-gold uppercase mb-2">
-                    Core Values
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-bold text-airs-text mb-8">
-                    핵심 가치
-                </h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="reveal reveal-up delay-2 bg-airs-card border border-gold rounded-2xl p-8 card-hover-glow">
-                    <span class="block text-sm font-bold tracking-[0.2em] text-airs-gold mb-3">01</span>
-                    <h3 class="text-xl font-bold text-airs-text mb-3">과감한 도전</h3>
-                    <p class="text-sm sm:text-base text-neutral-400 leading-relaxed break-keep">
-                        서강대학교의 응원가처럼 두려움 없이 한계를 넘어서는 청년의 패기로, 다양한 대외활동과 연구 과제에 적극적으로 도전합니다.
-                    </p>
+        <!-- 핵심 비전 / 가치 섹션 -->
+        <section id="vision">
+            <span class="section-label reveal">Core Values</span>
+            <h2 class="section-title reveal delay-1">우리가 지향하는 가치</h2>
+            <div class="card-grid">
+                <div class="card reveal delay-1">
+                    <span class="card-num">01</span>
+                    <h3>과감한 도전</h3>
+                    <p>익숙한 경계에 머무르지 않고 최신 AI 기술과 경진대회, 학술 연구에 적극적으로 도전합니다.</p>
                 </div>
-                <div class="reveal reveal-up delay-3 bg-airs-card border border-gold rounded-2xl p-8 card-hover-glow">
-                    <span class="block text-sm font-bold tracking-[0.2em] text-airs-gold mb-3">02</span>
-                    <h3 class="text-xl font-bold text-airs-text mb-3">공유의 힘</h3>
-                    <p class="text-sm sm:text-base text-neutral-400 leading-relaxed break-keep">
-                        각자의 지식과 경험을 아낌없이 나누고 열린 피드백을 주고받으며, 모두가 함께 성장하는 편안하고 건강한 협업 문화를 만듭니다.
-                    </p>
+                <div class="card reveal delay-2">
+                    <span class="card-num">02</span>
+                    <h3>공유의 힘</h3>
+                    <p>서로의 지식과 시행착오를 아낌없이 공유하며, 혼자보다 더 멀리 나아가는 연구 문화를 만듭니다.</p>
                 </div>
-                <div class="reveal reveal-up delay-4 bg-airs-card border border-gold rounded-2xl p-8 card-hover-glow">
-                    <span class="block text-sm font-bold tracking-[0.2em] text-airs-gold mb-3">03</span>
-                    <h3 class="text-xl font-bold text-airs-text mb-3">전문가와의 커넥팅</h3>
-                    <p class="text-sm sm:text-base text-neutral-400 leading-relaxed break-keep">
-                        현직 AI&middot;로보틱스 연구원 및 각 분야 전문가들과 함께하는 정기 세미나와 멘토링을 통해 현장의 인사이트를 깊이 있게 연결합니다.
-                    </p>
+                <div class="card reveal delay-3">
+                    <span class="card-num">03</span>
+                    <h3>전문가와의 커넥팅</h3>
+                    <p>학술대회 참여와 다양한 교류를 통해 연구 현장의 시야를 넓히고 실전 감각을 기릅니다.</p>
                 </div>
             </div>
         </section>
 
-        <!-- 5. 구성원 (#members) -->
-        <section id="members" class="max-w-6xl mx-auto px-6 py-20 sm:py-24 scroll-mt-20">
-            <div class="reveal reveal-up delay-1">
-                <span class="block text-xs sm:text-sm font-semibold tracking-[0.25em] text-airs-gold uppercase mb-2">
-                    Leadership
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-bold text-airs-text mb-10">
-                    구성원
-                </h2>
-            </div>
+        <!-- 학회 구성원 (운영진) -->
+        <section id="members">
+            <span class="section-label reveal">Members</span>
+            <h2 class="section-title reveal delay-1">1기 운영진</h2>
 
-            <!-- 상단 스포트라이트: 1기 학회장 문주빈 단독 카드 (사진·이력 패널 없음) -->
-            <div class="reveal reveal-up delay-2 flex justify-center mb-10">
-                <div class="w-full max-w-sm spotlight-card card-hover-glow rounded-3xl p-8 sm:p-10 relative overflow-hidden flex flex-col justify-center items-center text-center">
-                    <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-32 bg-airs-gold/15 rounded-full blur-3xl pointer-events-none"></div>
-                    <div class="relative z-10 flex flex-col items-center">
-                        <span class="inline-block px-3.5 py-1 rounded-full bg-airs-gold/10 border border-airs-gold/40 text-airs-gold text-xs font-bold tracking-[0.15em] mb-5">
-                            1기 학회장
-                        </span>
-                        <h3 class="text-3xl sm:text-4xl font-extrabold text-airs-text tracking-wider mb-2">
-                            문주빈
-                        </h3>
-                        <p class="text-sm text-neutral-400 font-medium tracking-wide">
-                            AI기반자유전공학부 25학번
-                        </p>
-                    </div>
+            <div class="leader-wrap reveal delay-2">
+                <div class="member-card">
+                    <span class="role-badge">1기 학회장</span>
+                    <div class="member-name">문주빈</div>
+                    <div class="member-major">AI기반자유전공학부 25학번</div>
                 </div>
             </div>
 
-            <!-- 하단 2열 그리드: 1기 부학회장 / 1기 총무 -->
-            <div class="grid grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto gap-6">
-                <div class="reveal reveal-up delay-3 bg-airs-card-alt border border-gold rounded-2xl p-8 text-center card-hover-glow">
-                    <span class="inline-block px-3.5 py-1 rounded-full bg-airs-gold/10 border border-airs-gold/30 text-airs-gold text-xs font-semibold tracking-[0.12em] mb-4">
-                        1기 부학회장
-                    </span>
-                    <h4 class="text-2xl font-bold text-airs-text mb-1.5">
-                        성함 입력 예정
-                    </h4>
-                    <p class="text-sm text-neutral-400 font-medium mb-3">
-                        학과 / 학번
-                    </p>
-                    <p class="text-xs sm:text-sm text-neutral-500 break-keep">
-                        한 줄 소개 입력 예정
-                    </p>
+            <div class="exec-grid">
+                <div class="member-card reveal delay-3">
+                    <span class="role-badge">1기 부학회장</span>
+                    <div class="member-name">추후 공개</div>
+                    <div class="member-major">1기 운영진</div>
                 </div>
-
-                <div class="reveal reveal-up delay-4 bg-airs-card-alt border border-gold rounded-2xl p-8 text-center card-hover-glow">
-                    <span class="inline-block px-3.5 py-1 rounded-full bg-airs-gold/10 border border-airs-gold/30 text-airs-gold text-xs font-semibold tracking-[0.12em] mb-4">
-                        1기 총무
-                    </span>
-                    <h4 class="text-2xl font-bold text-airs-text mb-1.5">
-                        성함 입력 예정
-                    </h4>
-                    <p class="text-sm text-neutral-400 font-medium mb-3">
-                        학과 / 학번
-                    </p>
-                    <p class="text-xs sm:text-sm text-neutral-500 break-keep">
-                        한 줄 소개 입력 예정
-                    </p>
+                <div class="member-card reveal delay-4">
+                    <span class="role-badge">1기 총무</span>
+                    <div class="member-name">추후 공개</div>
+                    <div class="member-major">1기 운영진</div>
                 </div>
             </div>
         </section>
 
-        <!-- 6. 커리큘럼 & 로드맵 (#curriculum) -->
-        <section id="curriculum" class="max-w-6xl mx-auto px-6 py-20 sm:py-24 scroll-mt-20">
-            <div class="reveal reveal-up delay-1">
-                <span class="block text-xs sm:text-sm font-semibold tracking-[0.25em] text-airs-gold uppercase mb-2">
-                    Curriculum &amp; Roadmap
-                </span>
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-10">
-                    <h2 class="text-3xl sm:text-4xl font-bold text-airs-text">
-                        2027 대외활동 &amp; 학술대회 로드맵
-                    </h2>
-                    <p class="text-xs sm:text-sm text-neutral-500">
-                        * 일정은 주최 측 사정에 따라 변동될 수 있습니다.
-                    </p>
+        <!-- 커리큘럼 타임라인 -->
+        <section id="curriculum">
+            <span class="section-label reveal">Curriculum &amp; Roadmap</span>
+            <h2 class="section-title reveal delay-1">2027 대외활동 &amp; 학술대회 로드맵</h2>
+
+            <div class="timeline">
+                <div class="timeline-item reveal delay-1">
+                    <span class="timeline-date">4월</span>
+                    <h3>인공지능 루키 (AI ROOKIE)</h3>
+                    <p>4월 접수 및 예선·본선 진행</p>
                 </div>
-            </div>
 
-            <!-- 수직 골드 타임라인 -->
-            <div class="relative pl-7 sm:pl-10">
-                <div class="absolute left-[9px] sm:left-[13px] top-3 bottom-3 w-[2px] bg-gradient-to-b from-airs-gold via-airs-gold/50 to-airs-gold/20"></div>
+                <div class="timeline-item reveal delay-2">
+                    <span class="timeline-date">4월 말 ~ 8월</span>
+                    <h3>제10회 자율주행 경진대회 (AI-엣지 챌린지) · 개최 예정</h3>
+                    <p>4월 말~5월 말 접수 / 6월 예선 / 8월 본선</p>
+                </div>
 
-                <div class="space-y-6">
-                    <!-- 1. 4월: 인공지능 루키 (AI ROOKIE) -->
-                    <div class="reveal reveal-up delay-1 relative group">
-                        <span class="absolute -left-[25px] sm:-left-[33px] top-7 w-4 h-4 rounded-full bg-airs-bg border-2 border-airs-gold shadow-[0_0_12px_rgba(212,175,55,0.45)] group-hover:scale-125 group-hover:bg-airs-gold transition-all"></span>
-                        <div class="bg-airs-card border border-gold rounded-2xl p-6 sm:p-7 card-hover-glow">
-                            <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                                <span class="px-3 py-1 rounded-full bg-airs-gold/15 border border-airs-gold/35 text-airs-gold text-xs font-bold tracking-wide">
-                                    4월
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-airs-text mb-2 break-keep">
-                                인공지능 루키 (AI ROOKIE)
-                            </h3>
-                            <p class="text-sm text-neutral-400">
-                                4월 접수 및 예선&middot;본선
-                            </p>
-                        </div>
-                    </div>
+                <div class="timeline-item reveal delay-3">
+                    <span class="timeline-date">5월 ~ 8월</span>
+                    <h3>AI·SW중심대학 디지털 경진대회 · 개최 예정</h3>
+                    <p>5월 접수 / 7월 예선 / 8월 본선</p>
+                </div>
 
-                    <!-- 2. 4월 말 ~ 8월: 제10회 자율주행 경진대회 (AI-엣지 챌린지) -->
-                    <div class="reveal reveal-up delay-2 relative group">
-                        <span class="absolute -left-[25px] sm:-left-[33px] top-7 w-4 h-4 rounded-full bg-airs-bg border-2 border-airs-gold shadow-[0_0_12px_rgba(212,175,55,0.45)] group-hover:scale-125 group-hover:bg-airs-gold transition-all"></span>
-                        <div class="bg-airs-card border border-gold rounded-2xl p-6 sm:p-7 card-hover-glow">
-                            <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                                <span class="px-3 py-1 rounded-full bg-airs-gold/15 border border-airs-gold/35 text-airs-gold text-xs font-bold tracking-wide">
-                                    4월 말 ~ 8월
-                                </span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-neutral-300 text-[11px] font-medium">
-                                    개최 예정
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-airs-text mb-3 break-keep">
-                                제10회 자율주행 경진대회 - AI-엣지 챌린지
-                            </h3>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3 py-1 rounded-lg bg-white/5 border border-gold text-neutral-300 text-xs font-medium">4월 말~5월 말 접수</span>
-                                <span class="text-neutral-500 text-xs">&rarr;</span>
-                                <span class="px-3 py-1 rounded-lg bg-white/5 border border-gold text-neutral-300 text-xs font-medium">6월 예선</span>
-                                <span class="text-neutral-500 text-xs">&rarr;</span>
-                                <span class="px-3 py-1 rounded-lg bg-airs-gold/15 border border-airs-gold/40 text-airs-gold text-xs font-semibold">8월 본선</span>
-                            </div>
-                        </div>
-                    </div>
+                <div class="timeline-item reveal delay-4">
+                    <span class="timeline-date">6월</span>
+                    <h3>대한전자공학회 하계종합학술대회 · 예정</h3>
+                    <p>학술 논문 발표 및 최신 연구 동향 교류</p>
+                </div>
 
-                    <!-- 3. 5월 ~ 8월: AI·SW중심대학 디지털 경진대회 -->
-                    <div class="reveal reveal-up delay-3 relative group">
-                        <span class="absolute -left-[25px] sm:-left-[33px] top-7 w-4 h-4 rounded-full bg-airs-bg border-2 border-airs-gold shadow-[0_0_12px_rgba(212,175,55,0.45)] group-hover:scale-125 group-hover:bg-airs-gold transition-all"></span>
-                        <div class="bg-airs-card border border-gold rounded-2xl p-6 sm:p-7 card-hover-glow">
-                            <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                                <span class="px-3 py-1 rounded-full bg-airs-gold/15 border border-airs-gold/35 text-airs-gold text-xs font-bold tracking-wide">
-                                    5월 ~ 8월
-                                </span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-neutral-300 text-[11px] font-medium">
-                                    개최 예정
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-airs-text mb-3 break-keep">
-                                AI&middot;SW중심대학 디지털 경진대회
-                            </h3>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3 py-1 rounded-lg bg-white/5 border border-gold text-neutral-300 text-xs font-medium">5월 접수</span>
-                                <span class="text-neutral-500 text-xs">&rarr;</span>
-                                <span class="px-3 py-1 rounded-lg bg-white/5 border border-gold text-neutral-300 text-xs font-medium">7월 예선</span>
-                                <span class="text-neutral-500 text-xs">&rarr;</span>
-                                <span class="px-3 py-1 rounded-lg bg-airs-gold/15 border border-airs-gold/40 text-airs-gold text-xs font-semibold">8월 본선</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. 6월: 대한전자공학회 하계종합학술대회 -->
-                    <div class="reveal reveal-up delay-4 relative group">
-                        <span class="absolute -left-[25px] sm:-left-[33px] top-7 w-4 h-4 rounded-full bg-airs-bg border-2 border-airs-gold shadow-[0_0_12px_rgba(212,175,55,0.45)] group-hover:scale-125 group-hover:bg-airs-gold transition-all"></span>
-                        <div class="bg-airs-card border border-gold rounded-2xl p-6 sm:p-7 card-hover-glow">
-                            <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                                <span class="px-3 py-1 rounded-full bg-airs-gold/15 border border-airs-gold/35 text-airs-gold text-xs font-bold tracking-wide">
-                                    6월
-                                </span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 text-neutral-300 text-[11px] font-medium">
-                                    예정
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-airs-text break-keep">
-                                대한전자공학회 하계종합학술대회
-                            </h3>
-                        </div>
-                    </div>
-
-                    <!-- 5. 상시: 해커톤 대회 (펄싱 골드 하이라이트) -->
-                    <div class="reveal reveal-up delay-5 relative group">
-                        <span class="pulse-node absolute -left-[25px] sm:-left-[33px] top-7 w-4 h-4 rounded-full bg-airs-gold border-2 border-[#f3df9b] group-hover:scale-125 transition-transform"></span>
-                        <div class="bg-gradient-to-r from-airs-gold/15 via-[#14120c] to-airs-card border border-airs-gold/50 rounded-2xl p-6 sm:p-7 card-hover-glow">
-                            <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-airs-gold text-black text-xs font-bold tracking-wide">
-                                    <span class="pulse-dot w-2 h-2 rounded-full bg-black"></span>
-                                    상시
-                                </span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-airs-gold/15 border border-airs-gold/40 text-airs-gold text-[11px] font-bold tracking-wider">
-                                    Ongoing
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-airs-text break-keep">
-                                해커톤 대회
-                            </h3>
-                        </div>
-                    </div>
+                <div class="timeline-item ongoing reveal delay-4">
+                    <span class="timeline-date">상시</span>
+                    <h3>해커톤 대회</h3>
+                    <p>팀 단위 단기 집중 프로젝트 및 실전 아이디어 구현</p>
                 </div>
             </div>
         </section>
 
-        <!-- 7. 모집 (#recruit) -->
-        <section id="recruit" class="max-w-6xl mx-auto px-6 py-20 sm:py-24 scroll-mt-20">
-            <div class="reveal reveal-up delay-1">
-                <span class="block text-xs sm:text-sm font-semibold tracking-[0.25em] text-airs-gold uppercase mb-2">
-                    Recruitment
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-bold text-airs-text mb-10">
-                    1기 창립 멤버 모집
-                </h2>
-            </div>
-
-            <!-- 3열 요약 카드 -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                <div class="reveal reveal-up delay-2 bg-airs-card border border-gold rounded-2xl p-8 card-hover-glow">
-                    <span class="inline-block px-3 py-1 rounded-full bg-airs-gold/10 border border-airs-gold/30 text-airs-gold text-[11px] font-bold tracking-[0.12em] mb-4">
-                        TARGET
-                    </span>
-                    <h3 class="text-xl font-bold text-airs-text mb-3">모집 대상</h3>
-                    <p class="text-sm sm:text-base text-neutral-400 leading-relaxed break-keep">
-                        AI&middot;로보틱스&middot;임베디드&middot;반도체 분야에 관심 있는 서강대 학부생 (전공 무관)
-                    </p>
-                </div>
-
-                <div class="reveal reveal-up delay-3 bg-airs-card border border-gold rounded-2xl p-8 card-hover-glow">
-                    <span class="inline-block px-3 py-1 rounded-full bg-airs-gold/10 border border-airs-gold/30 text-airs-gold text-[11px] font-bold tracking-[0.12em] mb-4">
-                        BENEFITS
-                    </span>
-                    <h3 class="text-xl font-bold text-airs-text mb-3">활동 혜택</h3>
-                    <p class="text-sm sm:text-base text-neutral-400 leading-relaxed break-keep">
-                        스터디&middot;세미나&middot;경진대회 팀 빌딩&middot;전문가 네트워킹
-                    </p>
-                </div>
-
-                <div class="reveal reveal-up delay-4 bg-airs-card border border-gold rounded-2xl p-8 card-hover-glow">
-                    <span class="inline-block px-3 py-1 rounded-full bg-airs-gold/10 border border-airs-gold/30 text-airs-gold text-[11px] font-bold tracking-[0.12em] mb-4">
-                        SCHEDULE
-                    </span>
-                    <h3 class="text-xl font-bold text-airs-text mb-3">모집 일정</h3>
-                    <p class="text-sm sm:text-base text-neutral-400 leading-relaxed break-keep">
-                        서류 접수 &rarr; 커피챗/면접 &rarr; 최종 합격 (추후 공지)
-                    </p>
-                </div>
-            </div>
-
-            <!-- 중앙 골드 CTA 카드 -->
-            <div class="reveal reveal-up delay-5 spotlight-card card-hover-glow rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
-                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-36 bg-airs-gold/15 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="relative z-10 max-w-2xl mx-auto">
-                    <h3 class="text-2xl sm:text-3xl font-bold text-airs-text mb-3 break-keep">
-                        AIRS의 첫 역사를 함께 만들어갈 당신을 기다립니다
-                    </h3>
-                    <p class="text-sm sm:text-base text-neutral-400 mb-8 break-keep">
-                        아래 버튼을 눌러 1기 지원 안내를 확인하거나, 궁금한 점은 메일로 편하게 문의해 주세요.
-                    </p>
-                    <button id="apply-btn" type="button" class="inline-block px-10 py-4 rounded-xl bg-airs-gold text-black font-bold text-sm sm:text-base hover:bg-airs-gold-light transition-all shadow-lg shadow-airs-gold/25 cursor-pointer">
-                        1기 지원하기
-                    </button>
-                    <p class="text-xs sm:text-sm text-neutral-400 mt-6">
-                        <a href="mailto:juliettiemoon@gmail.com" class="hover:text-airs-gold font-medium transition-colors">
-                            문의: 학회장 문주빈 (juliettiemoon@gmail.com)
-                        </a>
-                    </p>
+        <!-- 모집 섹션 -->
+        <section id="recruit">
+            <span class="section-label reveal">Recruit</span>
+            <h2 class="section-title reveal delay-1">1기 창립 멤버 모집</h2>
+            <div class="recruit-box reveal delay-2">
+                <h3>함께 시작할 첫 번째 AIRS를 찾습니다</h3>
+                <p>
+                    AI·로보틱스·임베디드·반도체 분야에 관심 있는 서강대학교 학부생이라면 전공과 무관하게 지원하실 수 있습니다.
+                </p>
+                <a href="mailto:juliettiemoon@gmail.com?subject=[AIRS%201기%20지원%20문의]" class="btn-primary">지원 및 문의 메일 보내기</a>
+                <div class="contact-line">
+                    문의: 학회장 문주빈 (<a href="mailto:juliettiemoon@gmail.com">juliettiemoon@gmail.com</a>)
                 </div>
             </div>
         </section>
-    </main>
 
-    <!-- 8. 미니멀 푸터 -->
-    <footer class="text-center py-10 px-5 border-t border-gold text-neutral-500 text-xs sm:text-sm bg-[#050505]">
-        <p>&copy; 2027 AIRS &mdash; Sogang University AI Research Society. All rights reserved.</p>
-    </footer>
-
-    <!-- 토스트 알림 -->
-    <div id="apply-toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl bg-[#141414] border border-airs-gold/55 text-airs-text text-xs sm:text-sm font-medium shadow-2xl shadow-black/80 opacity-0 translate-y-3 pointer-events-none transition-all duration-300">
-        지원 폼 링크는 추후 연결될 예정입니다.
+        <footer>
+            <p>&copy; 2027 AIRS (Artificial Intelligence Research Society). All rights reserved.</p>
+        </footer>
     </div>
 
     <script>
-        (function () {
-            const introOverlay = document.getElementById('intro-overlay');
-            const introVideo = document.getElementById('intro-video');
-            const skipBtn = document.getElementById('skip-intro-btn');
-            const heroReveals = document.querySelectorAll('.hero-reveal');
-            let introClosed = false;
-            let safetyTimer = null;
+        const overlay = document.getElementById('intro-overlay');
+        const video = document.getElementById('intro-video');
+        const mainContent = document.getElementById('main-content');
 
-            function triggerHeroAnimations() {
-                heroReveals.forEach((el, idx) => {
-                    setTimeout(() => {
-                        el.classList.add('active');
-                    }, idx * 90);
-                });
-            }
-
-            function closeIntro() {
-                if (introClosed) return;
-                introClosed = true;
-                if (safetyTimer) clearTimeout(safetyTimer);
-
-                document.body.classList.remove('overflow-hidden');
-
-                if (introOverlay) {
-                    introOverlay.classList.add('opacity-0', 'pointer-events-none');
-                    setTimeout(() => {
-                        introOverlay.remove();
-                    }, 750);
+        // 스크롤 등장 애니메이션 감지
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
                 }
-
-                setTimeout(triggerHeroAnimations, 180);
-            }
-
-            if (introVideo) {
-                introVideo.addEventListener('ended', closeIntro);
-                introVideo.addEventListener('error', closeIntro);
-            }
-
-            if (skipBtn) {
-                skipBtn.addEventListener('click', closeIntro);
-            }
-
-            // 자동재생 차단 및 네트워크 지연을 대비한 안전 타임아웃 (6초)
-            safetyTimer = setTimeout(closeIntro, 6000);
-
-            // IntersectionObserver 기반 스크롤 순차 등장 애니메이션
-            const observerOptions = {
-                root: null,
-                rootMargin: '0px 0px -60px 0px',
-                threshold: 0.12
-            };
-
-            const revealObserver = new IntersectionObserver((entries, observer) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, observerOptions);
-
-            document.querySelectorAll('.reveal:not(.hero-reveal), .reveal-up:not(.hero-reveal)').forEach((el) => {
-                revealObserver.observe(el);
             });
+        }, { threshold: 0.12 });
 
-            // 모바일 햄버거 메뉴 토글
-            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-            const mobileMenu = document.getElementById('mobile-menu');
-            const menuIconOpen = document.getElementById('menu-icon-open');
-            const menuIconClose = document.getElementById('menu-icon-close');
-            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+        function startRevealObserver() {
+            document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+        }
 
-            if (mobileMenuBtn && mobileMenu) {
-                mobileMenuBtn.addEventListener('click', () => {
-                    const isHidden = mobileMenu.classList.toggle('hidden');
-                    mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
-                    menuIconOpen.classList.toggle('hidden', !isHidden);
-                    menuIconClose.classList.toggle('hidden', isHidden);
-                });
+        function enterSite() {
+            overlay.classList.add('fade-out');
+            mainContent.classList.add('visible');
+            video.pause();
+            startRevealObserver();
+        }
 
-                mobileNavLinks.forEach((link) => {
-                    link.addEventListener('click', () => {
-                        mobileMenu.classList.add('hidden');
-                        mobileMenuBtn.setAttribute('aria-expanded', 'false');
-                        menuIconOpen.classList.remove('hidden');
-                        menuIconClose.classList.add('hidden');
-                    });
-                });
-            }
+        video.addEventListener('ended', enterSite);
 
-            // 지원하기 버튼 토스트 알림
-            const applyBtn = document.getElementById('apply-btn');
-            const applyToast = document.getElementById('apply-toast');
-            let toastTimer = null;
-
-            if (applyBtn && applyToast) {
-                applyBtn.addEventListener('click', () => {
-                    applyToast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
-                    applyToast.classList.add('opacity-100', 'translate-y-0');
-
-                    if (toastTimer) clearTimeout(toastTimer);
-                    toastTimer = setTimeout(() => {
-                        applyToast.classList.remove('opacity-100', 'translate-y-0');
-                        applyToast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
-                    }, 3000);
-                });
-            }
-        })();
+        video.addEventListener('error', () => {
+            setTimeout(enterSite, 1000);
+        });
     </script>
+
 </body>
 </html>
