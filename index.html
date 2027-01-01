@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIRS - Artificial Intelligence Research Society</title>
+    <style>
+        /* 기본 초기화 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #f5f5f5;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 인트로 영상 오버레이 (첫 화면 전체) */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        /* 인트로 종료 시 부드럽게 사라짐 */
+        #intro-overlay.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #intro-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 화면에 꽉 차게 (로고가 잘리면 contain으로 변경하세요) */
+        }
+
+        /* 건너뛰기(SKIP) 버튼 */
+        #skip-btn {
+            position: absolute;
+            bottom: 36px;
+            right: 40px;
+            padding: 10px 22px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #D4AF37; /* 로고 골드 컬러 */
+            border: 1px solid #D4AF37;
+            border-radius: 30px;
+            font-size: 13px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10000;
+        }
+
+        #skip-btn:hover {
+            background: #D4AF37;
+            color: #000000;
+        }
+
+        /* 메인 홈페이지 영역 */
+        #main-content {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #main-content.visible {
+            opacity: 1;
+        }
+
+        .gold-text {
+            color: #D4AF37;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            letter-spacing: 6px;
+            margin-bottom: 12px;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            color: #b5b5b5;
+            margin-bottom: 40px;
+        }
+
+        .replay-btn {
+            padding: 10px 20px;
+            background: transparent;
+            color: #D4AF37;
+            border: 1px solid #D4AF37;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .replay-btn:hover {
+            background: #D4AF37;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 첫 화면 인트로 영상 영역 -->
+    <div id="intro-overlay">
+        <!-- 브라우저 자동재생 정책을 위해 muted, playsinline 속성 필수 -->
+        <video id="intro-video" autoplay muted playsinline>
+            <source src="intro.mp4" type="video/mp4">
+            브라우저가 비디오 태그를 지원하지 않습니다.
+        </video>
+        <button id="skip-btn" onclick="enterSite()">SKIP &rarr;</button>
+    </div>
+
+    <!-- 2. 인트로가 끝난 뒤 나타날 메인 홈페이지 -->
+    <main id="main-content">
+        <h1 class="gold-text">AIRS</h1>
+        <p class="subtitle">ARTIFICIAL INTELLIGENCE RESEARCH SOCIETY</p>
+        <p style="max-width: 600px; line-height: 1.6; color: #ccc; margin-bottom: 30px;">
+            TO INFINITY AND BEYOND.<br>
+            여기에 학회 소개, 멤버, 연구 활동, 공지사항 등의 콘텐츠를 채워 넣으시면 됩니다.
+        </p>
+        <button class="replay-btn" onclick="replayIntro()">인트로 영상 다시 보기</button>
+    </main>
+
+    <script>
+        const overlay = document.getElementById('intro-overlay');
+        const video = document.getElementById('intro-video');
+        const mainContent = document.getElementById('main-content');
+
+        // 메인 화면으로 전환하는 함수
+        function enterSite() {
+            overlay.classList.add('fade-out');
+            mainContent.classList.add('visible');
+            video.pause();
+        }
+
+        // 영상 재생이 끝나면 자동으로 메인 화면 전환
+        video.addEventListener('ended', enterSite);
+
+        // 만약 영상 로딩에 실패하거나 오류가 나면 1초 뒤 바로 메인 화면으로 이동
+        video.addEventListener('error', () => {
+            setTimeout(enterSite, 1000);
+        });
+
+        // 인트로 다시 보기 함수
+        function replayIntro() {
+            video.currentTime = 0;
+            overlay.classList.remove('fade-out');
+            mainContent.classList.remove('visible');
+            video.play();
+        }
+    </script>
+
+</body>
+</html>
